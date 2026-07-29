@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Product</title>
+
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/main.css">
+</head>
+
+<body>
+
+<div class="form-container">
+
+<h2>🌿 Add Product</h2>
+
+<form id="productForm">
+
+<input type="text" id="productName" placeholder="Product Name" required>
+
+<select id="category" required>
+<option value="">Select Category</option>
+<option>Vegetables</option>
+<option>Fruits</option>
+<option>Grains</option>
+<option>Milk</option>
+<option>Organic Products</option>
+</select>
+
+<input type="number" id="price" placeholder="Price (₹)" required>
+
+<input type="number" id="quantity" placeholder="Quantity (Kg)" required>
+
+<textarea id="description" placeholder="Product Description"></textarea>
+
+<input type="file" id="image">
+
+<button type="submit">Add Product</button>
+
+</form>
+
+<br>
+
+<script type="module">
+
+import { db } from "../js/firebase.js";
+
+import {
+  collection,
+  addDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+document.getElementById("productForm").addEventListener("submit", async (e) => {
+
+  e.preventDefault();
+
+  const product = {
+    name: document.getElementById("productName").value,
+    category: document.getElementById("category").value,
+    price: Number(document.getElementById("price").value),
+    quantity: Number(document.getElementById("quantity").value),
+    description: document.getElementById("description").value
+  };
+
+  try {
+    await addDoc(collection(db, "products"), product);
+
+    alert("✅ Product Added Successfully!");
+
+    document.getElementById("productForm").reset();
+
+  } catch (error) {
+    alert("❌ Error: " + error.message);
+  }
+
+});
+
+</script>
+
+</body>
+</html>

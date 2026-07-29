@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Products Management</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    margin:0;
+    background:#f4f7f6;
+}
+
+.header{
+    background:#2e7d32;
+    color:white;
+    text-align:center;
+    padding:15px;
+}
+
+.container{
+    width:90%;
+    margin:20px auto;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:1px solid #ccc;
+    border-radius:5px;
+    box-sizing:border-box;
+}
+
+button{
+    background:#2e7d32;
+    color:white;
+    padding:10px 20px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    margin:5px;
+}
+
+button:hover{
+    background:#1b5e20;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+    background:white;
+}
+
+table,th,td{
+    border:1px solid #ddd;
+}
+
+th{
+    background:#2e7d32;
+    color:white;
+}
+
+th,td{
+    padding:10px;
+    text-align:center;
+}
+</style>
+
+</head>
+<body>
+
+<div class="header">
+<h2>🥬 Products Management</h2>
+</div>
+
+<div class="container">
+
+<input type="text" id="productName" placeholder="Product Name">
+
+<input type="number" id="price" placeholder="Price">
+
+<input type="number" id="quantity" placeholder="Quantity (Kg)">
+
+<button onclick="addProduct()">Add Product</button>
+<input
+type="text"
+id="search"
+placeholder="🔍 Search Product"
+onkeyup="searchProduct()">
+
+<table>
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Product</th>
+<th>Price</th>
+<th>Quantity</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="productTable">
+    
+    
+</tbody>
+
+</table>
+
+<br>
+
+<a href="dashboard.html">
+<button>⬅ Back Dashboard</button>
+</a>
+
+</div>
+<script type="module">
+
+import { db } from "../js/firebase.js";
+
+import {
+  collection,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+async function loadProducts() {
+
+    const querySnapshot = await getDocs(collection(db, "products"));
+
+    const table = document.getElementById("productTable");
+
+    table.innerHTML = "";
+
+    let id = 1;
+
+    querySnapshot.forEach((doc) => {
+
+        const p = doc.data();
+
+        table.innerHTML += `
+        <tr>
+            <td>${id++}</td>
+            <td>${p.name || "-"}</td>
+            <td>₹${p.price ?? 0}</td>
+            <td>${p.quantity ?? 0} Kg</td>
+            <td>
+                <button>Edit</button>
+                <button>Delete</button>
+            </td>
+        </tr>
+        `;
+
+    });
+
+}
+
+loadProducts();
+
+window.searchProduct = function () {
+
+    let input = document.getElementById("search").value.toLowerCase();
+
+    let rows = document.querySelectorAll("#productTable tr");
+
+    rows.forEach(row => {
+
+        let product = row.cells[1].innerText.toLowerCase();
+
+        if (product.includes(input)) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+
+    });
+
+}
+
+</script>
